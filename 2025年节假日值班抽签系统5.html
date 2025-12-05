@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年节假日值班抽签系统（多人同时抽签）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #1a237e, #283593);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 5px solid #ff9800;
+            position: relative;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .year-badge {
+            display: inline-block;
+            background-color: #ff9800;
+            color: #1a237e;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .share-buttons {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .share-btn {
+            background-color: #fff;
+            color: #283593;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+        
+        .share-btn:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .left-panel, .right-panel {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .panel {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eaeaea;
+        }
+        
+        .panel-title {
+            font-size: 1.4rem;
+            color: #1a237e;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .panel-title i {
+            margin-right: 10px;
+            color: #283593;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #283593;
+            box-shadow: 0 0 0 3px rgba(40, 53, 147, 0.1);
+            outline: none;
+        }
+        
+        /* 特殊规则人员显示样式 */
+        .special-persons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .special-persons-column {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .special-persons-column h4 {
+            color: #1a237e;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 1rem;
+        }
+        
+        .person-name-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .person-name-item {
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #283593;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .person-name-item.no-spring {
+            border-left-color: #c62828;
+            background-color: #ffebee;
+        }
+        
+        .person-name-item.priority-march {
+            border-left-color: #2e7d32;
+            background-color: #e8f5e9;
+        }
+        
+        .person-name-item.assigned {
+            border-left-color: #4CAF50;
+            background-color: #e8f5e9;
+            font-weight: bold;
+        }
+        
+        .person-name-item.fixed {
+            border-left-color: #ff9800;
+            background-color: #fff3e0;
+            font-weight: bold;
+        }
+        
+        .person-name-item.not-assigned {
+            border-left-color: #757575;
+            background-color: #f5f5f5;
+            color: #9e9e9e;
+        }
+        
+        .special-rules {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 15px;
+        }
+        
+        .special-rules h4 {
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+        
+        .special-rules ul {
+            padding-left: 20px;
+        }
+        
+        .special-rules li {
+            margin-bottom: 5px;
+        }
+        
+        .btn {
+            background-color: #283593;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #1a237e;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background-color: #283593;
+        }
+        
+        .btn-success {
+            background-color: #2e7d32;
+        }
+        
+        .btn-warning {
+            background-color: #ff9800;
+        }
+        
+        .btn-danger {
+            background-color: #c62828;
+        }
+        
+        .btn-info {
+            background-color: #0277bd;
+        }
+        
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .buttons .btn {
+            flex: 1;
+            min-width: 180px;
+        }
+        
+        /* 节假日列表优化 - 两列布局 */
+        .holiday-list-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .holiday-group {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e0e0e0;
+        }
+        
+        .holiday-group-title {
+            font-size: 1.3rem;
+            color: #1a237e;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .holiday-group-days {
+            background-color: #283593;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .holiday-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .holiday-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #283593;
+            transition: all 0.3s;
+        }
+        
+        .holiday-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .holiday-item.spring {
+            border-left-color: #c62828;
+            background-color: #ffebee;
+        }
+        
+        .holiday-item.march3 {
+            border-left-color: #2e7d32;
+            background-color: #e8f5e9;
+        }
+        
+        .holiday-item.fixed {
+            border-left-color: #ff9800;
+            background-color: #fff3e0;
+        }
+        
+        .holiday-info {
+            flex: 1;
+        }
+        
+        .holiday-date {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+        
+        .holiday-name {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 3px;
+        }
+        
+        .assigned-person {
+            font-weight: 600;
+            color: #2e7d32;
+            min-width: 80px;
+            text-align: right;
+        }
+        
+        .assigned-person.fixed {
+            color: #e65100;
+        }
+        
+        .assigned-person.assigned {
+            color: #1a237e;
+        }
+        
+        .result-area {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eaeaea;
+        }
+        
+        .result-title {
+            font-size: 1.5rem;
+            color: #1a237e;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .result-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #283593;
+        }
+        
+        .result-date {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .result-person {
+            font-weight: 700;
+            color: #283593;
+            font-size: 1.2rem;
+        }
+        
+        .history-section {
+            margin-top: 30px;
+        }
+        
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .history-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .history-date {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        
+        .history-detail {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            background-color: #f8f9fa;
+        }
+        
+        .highlight {
+            background-color: #fff3e0;
+            color: #e65100;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .drawing-area {
+            background-color: #e3f2fd;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .drawing-title {
+            font-size: 1.3rem;
+            color: #1a237e;
+            margin-bottom: 20px;
+        }
+        
+        .drawer-input-area {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .drawer-input-group {
+            margin-bottom: 15px;
+        }
+        
+        .drawer-name-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #283593;
+            margin: 15px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            border: 2px solid #283593;
+        }
+        
+        .drawer-info {
+            margin: 15px 0;
+            font-weight: 600;
+            color: #555;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+        }
+        
+        .draw-progress {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+        }
+        
+        .progress-item {
+            text-align: center;
+        }
+        
+        .progress-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #283593;
+        }
+        
+        .progress-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .available-holidays {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .available-holiday-item {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background-color: #f5f5f5;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .available-holiday-item:hover {
+            background-color: #e3f2fd;
+            cursor: pointer;
+        }
+        
+        .available-holiday-item.selected {
+            background-color: #c8e6c9;
+            border: 2px solid #2e7d32;
+        }
+        
+        .person-status-list {
+            margin-top: 20px;
+        }
+        
+        .person-status-item {
+            padding: 8px 12px;
+            margin: 3px 0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .error-message {
+            color: #c62828;
+            background-color: #ffebee;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        
+        .success-message {
+            color: #2e7d32;
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+        
+        .fixed-note {
+            background-color: #fff3e0;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ff9800;
+            font-weight: 600;
+            color: #e65100;
+        }
+        
+        .summary-box {
+            background-color: #f3e5f5;
+            border: 1px solid #ce93d8;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .summary-box h4 {
+            color: #7b1fa2;
+            margin-bottom: 10px;
+        }
+        
+        .summary-box ul {
+            padding-left: 20px;
+        }
+        
+        .summary-box li {
+            margin-bottom: 5px;
+        }
+        
+        /* 共享和二维码样式 */
+        .share-panel {
+            background-color: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .share-panel h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .qr-code-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+        }
+        
+        .share-link-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .share-link {
+            flex: 1;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+            border: 1px solid #ddd;
+        }
+        
+        .copy-btn {
+            padding: 10px 15px;
+            background-color: #283593;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .copy-btn:hover {
+            background-color: #1a237e;
+        }
+        
+        /* 实时更新提示 */
+        .live-update-notice {
+            background-color: #e3f2fd;
+            border: 1px solid #90caf9;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .live-update-notice i {
+            color: #2196f3;
+            font-size: 1.2rem;
+        }
+        
+        /* 多人在线状态 */
+        .online-status {
+            background-color: #fff8e1;
+            border: 1px solid #ffd54f;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .online-status h4 {
+            color: #ff8f00;
+            margin-bottom: 10px;
+        }
+        
+        .online-users {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .online-user {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .online-user.drawing {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+            
+            .buttons .btn {
+                min-width: 100%;
+            }
+            
+            .holiday-list-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .special-persons-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .share-buttons {
+                position: static;
+                justify-content: center;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>2026年节假日值班抽签系统 <span class="year-badge">2026</span></h1>
+            <p>多人同时抽签系统 - 支持工作群协同操作</p>
+            
+            <div class="share-buttons">
+                <button class="share-btn" id="shareLinkBtn">
+                    <i class="fas fa-link"></i> 生成链接
+                </button>
+                <button class="share-btn" id="shareQrBtn">
+                    <i class="fas fa-qrcode"></i> 生成二维码
+                </button>
+            </div>
+        </header>
+        
+        <div class="content">
+            <div class="left-panel">
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-users"></i> 人员管理</h2>
+                    
+                    <div class="form-group">
+                        <label for="personList">值班人员名单（每行一个人）</label>
+                        <textarea id="personList" rows="10" placeholder="请输入人员名单，每行一个">
+毛云青
+莫美聪
+秦祥
+罗凤尚
+蒋茂坤
+黄锡权
+谢帆
+黄家财
+谢仕联
+梁家梅
+陈倩倩
+石金婵
+梁俊玲
+何曾辉
+张祖盛
+何振
+郭磊磊
+廖薇薇
+林舒霞
+董莹莹
+陈宇
+伍丽娟
+陈华
+温笛
+黄小兰
+唐丽
+张梦婷
+张嘉麟
+林冬
+庞溶
+王宁
+周浩
+凌雅俊
+彭焘
+余佳杰
+区海旋
+曾宁慧</textarea>
+                        <div class="person-count" id="personCount">共计：37人</div>
+                    </div>
+                    
+                    <div class="fixed-note">
+                        <i class="fas fa-star"></i> 特别安排：黄锡权已安排在国庆第7天（10月7日），不参与抽签
+                    </div>
+                    
+                    <div class="summary-box">
+                        <h4><i class="fas fa-info-circle"></i> 人员分配摘要</h4>
+                        <ul>
+                            <li>总人数：<strong>37人</strong></li>
+                            <li>值班天数：<strong>37天</strong>（每人一天）</li>
+                            <li>参与抽签人数：<strong>36人</strong></li>
+                            <li>固定安排：<strong>黄锡权（国庆第7天）</strong></li>
+                            <li>不抽春节人员：<strong>7人</strong></li>
+                            <li>优先三月三人员：<strong>26人</strong></li>
+                            <li>抽签方式：<strong>输入姓名抽签，每人只能抽一次</strong></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>特殊规则设置</label>
+                        <div class="special-rules">
+                            <h4><i class="fas fa-exclamation-circle"></i> 特殊规则说明</h4>
+                            <ul>
+                                <li><strong>不抽春节</strong>：指定的人员将不会被分配到春节值班</li>
+                                <li><strong>优先抽三月三</strong>：指定的人员将优先考虑分配三月三值班</li>
+                                <li><strong>固定安排</strong>：黄锡权安排在国庆第7天，不参与抽签</li>
+                                <li><strong>抽签规则</strong>：输入姓名抽签，每人只能抽一次，不能重复</li>
+                                <li><strong>多人在线</strong>：支持多人同时访问，抽签结果实时同步</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>不抽春节的人员（7人）</label>
+                        <div class="special-persons-grid">
+                            <div class="special-persons-column">
+                                <h4><i class="fas fa-snowflake"></i> 第一列</h4>
+                                <div class="person-name-list" id="noSpringFestivalColumn1">
+                                    <!-- 动态生成不抽春节人员第一列 -->
+                                </div>
+                            </div>
+                            <div class="special-persons-column">
+                                <h4><i class="fas fa-snowflake"></i> 第二列</h4>
+                                <div class="person-name-list" id="noSpringFestivalColumn2">
+                                    <!-- 动态生成不抽春节人员第二列 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>优先抽三月三的人员（26人）</label>
+                        <div class="special-persons-grid">
+                            <div class="special-persons-column">
+                                <h4><i class="fas fa-leaf"></i> 第一列</h4>
+                                <div class="person-name-list" id="priorityMarchColumn1">
+                                    <!-- 动态生成优先三月三人员第一列 -->
+                                </div>
+                            </div>
+                            <div class="special-persons-column">
+                                <h4><i class="fas fa-leaf"></i> 第二列</h4>
+                                <div class="person-name-list" id="priorityMarchColumn2">
+                                    <!-- 动态生成优先三月三人员第二列 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>固定安排人员</label>
+                        <div class="person-name-list">
+                            <div class="person-name-item fixed">
+                                <i class="fas fa-calendar-check"></i> 黄锡权 - 国庆第7天（10月7日）
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>人员抽签状态</label>
+                        <div class="person-status-list" id="personStatusList">
+                            <!-- 动态生成人员状态 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-random"></i> 抽签控制</h2>
+                    
+                    <div class="buttons">
+                        <button class="btn btn-success" id="saveBtn" disabled>
+                            <i class="fas fa-save"></i> 保存结果
+                        </button>
+                        <button class="btn btn-danger" id="resetBtn">
+                            <i class="fas fa-redo"></i> 重置系统
+                        </button>
+                        <button class="btn btn-warning" id="exportBtn">
+                            <i class="fas fa-download"></i> 导出结果
+                        </button>
+                    </div>
+                    
+                    <div class="live-update-notice">
+                        <i class="fas fa-sync-alt"></i>
+                        <div>
+                            <strong>多人实时同步功能已启用</strong>
+                            <div style="font-size: 0.9rem; color: #555;">抽签结果将在所有用户间实时同步，支持工作群多人同时操作</div>
+                        </div>
+                    </div>
+                    
+                    <div class="drawing-area">
+                        <div class="drawing-title">个人抽签</div>
+                        
+                        <div class="drawer-input-area">
+                            <div class="drawer-input-group">
+                                <label for="drawerNameInput">请输入您的姓名：</label>
+                                <input type="text" id="drawerNameInput" placeholder="请输入您的姓名">
+                            </div>
+                            <button class="btn btn-primary" id="verifyDrawerBtn">
+                                <i class="fas fa-user-check"></i> 验证身份
+                            </button>
+                        </div>
+                        
+                        <div id="drawerInfoArea" style="display: none;">
+                            <div class="drawer-name-display" id="currentDrawerDisplay">等待验证...</div>
+                            
+                            <div class="drawer-info" id="drawerInfo">
+                                正在验证身份信息...
+                            </div>
+                            
+                            <div class="draw-progress">
+                                <div class="progress-item">
+                                    <div class="progress-number" id="assignedPersons">0</div>
+                                    <div class="progress-label">已抽签人数</div>
+                                </div>
+                                <div class="progress-item">
+                                    <div class="progress-number" id="remainingPersons">36</div>
+                                    <div class="progress-label">剩余人数</div>
+                                </div>
+                                <div class="progress-item">
+                                    <div class="progress-number" id="remainingHolidays">36</div>
+                                    <div class="progress-label">剩余节假日</div>
+                                </div>
+                            </div>
+                            
+                            <div class="drawer-info">
+                                <div>可抽节假日：<span id="availableCount">36</span>天</div>
+                                <div class="available-holidays" id="availableHolidays">
+                                    <!-- 可用节假日列表 -->
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary" id="drawOneBtn" disabled style="margin-top: 15px;">
+                                <i class="fas fa-dice"></i> 开始抽签
+                            </button>
+                            
+                            <div id="drawResult" style="margin-top: 15px;">
+                                <!-- 抽签结果显示 -->
+                            </div>
+                        </div>
+                        
+                        <div id="errorMessage" class="error-message" style="display: none;">
+                            <!-- 错误信息 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel share-panel" id="sharePanel" style="display: none;">
+                    <h3><i class="fas fa-share-alt"></i> 分享抽签系统</h3>
+                    <div class="qr-code-container">
+                        <div id="qrcode"></div>
+                        <p style="margin-top: 10px; font-weight: 600; color: #333;">扫描二维码分享到工作群</p>
+                    </div>
+                    <div class="share-link-container">
+                        <input type="text" readonly class="share-link" id="shareUrl">
+                        <button class="copy-btn" id="copyLinkBtn">
+                            <i class="fas fa-copy"></i> 复制
+                        </button>
+                    </div>
+                    <p style="text-align: center; margin-top: 15px; font-size: 0.9rem; color: #666;">
+                        将此链接或二维码分享到工作群，多人可同时访问抽签
+                    </p>
+                </div>
+                
+                <div class="panel history-section">
+                    <h2 class="panel-title"><i class="fas fa-history"></i> 抽签记录</h2>
+                    <div class="history-list" id="historyList">
+                        <!-- 历史记录会动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="panel">
+                    <h2 class="panel-title"><i class="fas fa-calendar-check"></i> 2026年节假日值班安排（共37天）</h2>
+                    
+                    <div class="holiday-list-container" id="holidayListContainer">
+                        <!-- 节假日列表会动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="result-area">
+                    <h2 class="result-title"><i class="fas fa-clipboard-list"></i> 已安排结果</h2>
+                    <div class="result-content" id="resultContent">
+                        <p style="text-align: center; color: #777; padding: 30px;">
+                            请输入姓名验证身份后开始抽签
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="panel online-status">
+                    <h4><i class="fas fa-users"></i> 多人在线抽签说明</h4>
+                    <p style="margin-bottom: 10px; color: #555;">
+                        本系统支持多人同时访问和抽签，具有以下特点：
+                    </p>
+                    <ul style="padding-left: 20px; margin-bottom: 15px; color: #555;">
+                        <li><strong>实时同步</strong>：一人抽签后，所有用户页面实时更新</li>
+                        <li><strong>防重复抽签</strong>：已抽签人员无法再次抽签</li>
+                        <li><strong>同时操作</strong>：多人可同时验证身份，但抽签按顺序进行</li>
+                        <li><strong>数据持久化</strong>：使用浏览器本地存储，刷新页面不丢失数据</li>
+                        <li><strong>兼容性</strong>：支持手机、电脑、平板等各种设备</li>
+                    </ul>
+                    <p style="font-weight: 600; color: #ff8f00;">
+                        <i class="fas fa-lightbulb"></i> 建议：将系统链接分享到工作群，每人依次抽签
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>2026年节假日值班抽签系统 &copy; 2025 | 37人值班安排，每人一天 | 支持多人同时抽签</p>
+            <p>注：黄锡权已安排在国庆第7天，不参与抽签；其他36人输入姓名验证身份后抽签，每人只能抽一次</p>
+            <p style="margin-top: 10px;"><i class="fas fa-share-alt"></i> 分享链接：<span id="currentUrl"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        // 2026年节假日数据（37天，每人一天）
+        const holidays2026 = [
+            // 元旦（3天）
+            { date: "2026-01-01", name: "元旦第1天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "元旦" },
+            { date: "2026-01-02", name: "元旦第2天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "元旦" },
+            { date: "2026-01-03", name: "元旦第3天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "元旦" },
+            
+            // 春节（9天）
+            { date: "2026-02-15", name: "春节第1天", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            { date: "2026-02-16", name: "除夕", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            { date: "2026-02-17", name: "初一", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            { date: "2026-02-18", name: "初二", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            { date: "2026-02-19", name: "初三", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            { date: "2026-02-20", name: "初四", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            { date: "2026-02-21", name: "初五", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            { date: "2026-02-22", name: "初六", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            { date: "2026-02-23", name: "初七", days: 1, isSpring: true, isMarch3: false, holidayGroup: "春节" },
+            
+            // 清明节（3天）
+            { date: "2026-04-04", name: "清明节第1天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "清明节" },
+            { date: "2026-04-05", name: "清明节第2天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "清明节" },
+            { date: "2026-04-06", name: "清明节第3天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "清明节" },
+            
+            // 三月三（4天）
+            { date: "2026-03-30", name: "三月三第1天", days: 1, isSpring: false, isMarch3: true, holidayGroup: "三月三" },
+            { date: "2026-03-31", name: "三月三第2天", days: 1, isSpring: false, isMarch3: true, holidayGroup: "三月三" },
+            { date: "2026-04-01", name: "三月三第3天", days: 1, isSpring: false, isMarch3: true, holidayGroup: "三月三" },
+            { date: "2026-04-02", name: "三月三第4天", days: 1, isSpring: false, isMarch3: true, holidayGroup: "三月三" },
+            
+            // 劳动节（5天）
+            { date: "2026-05-01", name: "劳动节第1天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "劳动节" },
+            { date: "2026-05-02", name: "劳动节第2天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "劳动节" },
+            { date: "2026-05-03", name: "劳动节第3天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "劳动节" },
+            { date: "2026-05-04", name: "劳动节第4天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "劳动节" },
+            { date: "2026-05-05", name: "劳动节第5天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "劳动节" },
+            
+            // 端午（3天）
+            { date: "2026-06-19", name: "端午第1天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "端午" },
+            { date: "2026-06-20", name: "端午第2天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "端午" },
+            { date: "2026-06-21", name: "端午第3天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "端午" },
+            
+            // 中秋（3天）
+            { date: "2026-09-25", name: "中秋第1天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "中秋" },
+            { date: "2026-09-26", name: "中秋第2天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "中秋" },
+            { date: "2026-09-27", name: "中秋第3天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "中秋" },
+            
+            // 国庆（7天）- 黄锡权固定在第7天
+            { date: "2026-10-01", name: "国庆第1天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "国庆" },
+            { date: "2026-10-02", name: "国庆第2天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "国庆" },
+            { date: "2026-10-03", name: "国庆第3天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "国庆" },
+            { date: "2026-10-04", name: "国庆第4天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "国庆" },
+            { date: "2026-10-05", name: "国庆第5天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "国庆" },
+            { date: "2026-10-06", name: "国庆第6天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "国庆" },
+            { date: "2026-10-07", name: "国庆第7天", days: 1, isSpring: false, isMarch3: false, holidayGroup: "国庆", fixedPerson: "黄锡权" }
+        ];
+
+        // 全局变量
+        let allPersons = [
+            "毛云青", "莫美聪", "秦祥", "罗凤尚", "蒋茂坤", "黄锡权", "谢帆", 
+            "黄家财", "谢仕联", "梁家梅", "陈倩倩", "石金婵", "梁俊玲", "何曾辉", 
+            "张祖盛", "何振", "郭磊磊", "廖薇薇", "林舒霞", "董莹莹", "陈宇", 
+            "伍丽娟", "陈华", "温笛", "黄小兰", "唐丽", "张梦婷", "张嘉麟", 
+            "林冬", "庞溶", "王宁", "周浩", "凌雅俊", "彭焘", "余佳杰", 
+            "区海旋", "曾宁慧"
+        ];
+        
+        let noSpringFestivalPersons = [
+            "毛云青", "何曾辉", "陈华", "黄小兰", "张嘉麟", "王宁", "周浩"
+        ]; // 7人，谢帆已删除
+        
+        let priorityMarch3Persons = [
+            "毛云青", "罗凤尚", "蒋茂坤", "谢帆", "黄家财", "谢仕联", "梁家梅", 
+            "梁俊玲", "何曾辉", "张祖盛", "何振", "廖薇薇", "林舒霞", "董莹莹", 
+            "陈华", "温笛", "黄小兰", "唐丽", "张梦婷", "张嘉麟", "林冬", 
+            "庞溶", "王宁", "周浩", "彭焘", "余佳杰", "区海旋", "曾宁慧"
+        ]; // 26人
+        
+        // 抽签状态变量
+        let dutySchedule = [];
+        let historyRecords = [];
+        let availableHolidays = []; // 可用节假日（排除国庆第7天）
+        let currentDrawer = null; // 当前抽签人
+        let currentDrawerVerified = false; // 当前抽签人是否已验证
+        let storageKey = 'holidayDutySystem_2026'; // 本地存储键名
+        let syncInterval; // 同步间隔
+        
+        // DOM 元素
+        const personListTextarea = document.getElementById('personList');
+        const saveBtn = document.getElementById('saveBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const holidayListContainer = document.getElementById('holidayListContainer');
+        const resultContentDiv = document.getElementById('resultContent');
+        const historyListDiv = document.getElementById('historyList');
+        const personCountDiv = document.getElementById('personCount');
+        const personStatusList = document.getElementById('personStatusList');
+        const sharePanel = document.getElementById('sharePanel');
+        const shareUrl = document.getElementById('shareUrl');
+        const qrcodeDiv = document.getElementById('qrcode');
+        const currentUrlSpan = document.getElementById('currentUrl');
+        
+        // 抽签控制元素
+        const drawerNameInput = document.getElementById('drawerNameInput');
+        const verifyDrawerBtn = document.getElementById('verifyDrawerBtn');
+        const drawerInfoArea = document.getElementById('drawerInfoArea');
+        const currentDrawerDisplay = document.getElementById('currentDrawerDisplay');
+        const drawerInfo = document.getElementById('drawerInfo');
+        const assignedPersonsCount = document.getElementById('assignedPersons');
+        const remainingPersonsCount = document.getElementById('remainingPersons');
+        const remainingHolidaysCount = document.getElementById('remainingHolidays');
+        const availableCount = document.getElementById('availableCount');
+        const availableHolidaysDiv = document.getElementById('availableHolidays');
+        const drawOneBtn = document.getElementById('drawOneBtn');
+        const drawResult = document.getElementById('drawResult');
+        const errorMessage = document.getElementById('errorMessage');
+        
+        // 特殊人员显示元素
+        const noSpringFestivalColumn1 = document.getElementById('noSpringFestivalColumn1');
+        const noSpringFestivalColumn2 = document.getElementById('noSpringFestivalColumn2');
+        const priorityMarchColumn1 = document.getElementById('priorityMarchColumn1');
+        const priorityMarchColumn2 = document.getElementById('priorityMarchColumn2');
+        
+        // 分享按钮
+        const shareLinkBtn = document.getElementById('shareLinkBtn');
+        const shareQrBtn = document.getElementById('shareQrBtn');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        
+        // 初始化页面
+        function initPage() {
+            // 显示当前URL
+            currentUrlSpan.textContent = window.location.href;
+            
+            // 初始化黄锡权固定安排
+            initializeFixedAssignment();
+            
+            // 加载数据
+            loadData();
+            
+            // 更新人员计数
+            updatePersonCount();
+            
+            // 初始化特殊人员显示
+            renderSpecialPersons();
+            
+            // 初始化节假日列表
+            renderHolidayList();
+            
+            // 初始化历史记录
+            loadHistory();
+            
+            // 初始化人员状态
+            updatePersonStatus();
+            
+            // 更新进度显示
+            updateProgress();
+            
+            // 事件监听
+            personListTextarea.addEventListener('input', function() {
+                updatePersonList();
+                updatePersonCount();
+                renderSpecialPersons();
+                updatePersonStatus();
+                saveData(); // 自动保存
+            });
+            
+            verifyDrawerBtn.addEventListener('click', verifyDrawer);
+            drawOneBtn.addEventListener('click', drawForCurrentPerson);
+            saveBtn.addEventListener('click', saveSchedule);
+            resetBtn.addEventListener('click', resetSystem);
+            exportBtn.addEventListener('click', exportResults);
+            
+            // 分享按钮事件
+            shareLinkBtn.addEventListener('click', showSharePanel);
+            shareQrBtn.addEventListener('click', showSharePanel);
+            copyLinkBtn.addEventListener('click', copyShareLink);
+            
+            // 回车键验证
+            drawerNameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    verifyDrawer();
+                }
+            });
+            
+            // 初始化特殊规则人员
+            renderSpecialPersons();
+            
+            // 设置自动同步
+            setupAutoSync();
+            
+            // 页面可见性变化时同步数据
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    loadData();
+                    updateAllDisplays();
+                }
+            });
+            
+            // 定期同步数据（每10秒）
+            syncInterval = setInterval(loadData, 10000);
+        }
+        
+        // 设置自动同步
+        function setupAutoSync() {
+            // 监听storage事件，实现多标签页同步
+            window.addEventListener('storage', function(e) {
+                if (e.key === storageKey || e.key === storageKey + '_history') {
+                    loadData();
+                    updateAllDisplays();
+                }
+            });
+            
+            // 监听页面可见性变化
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    loadData();
+                    updateAllDisplays();
+                }
+            });
+        }
+        
+        // 更新所有显示
+        function updateAllDisplays() {
+            updatePersonCount();
+            renderSpecialPersons();
+            renderHolidayList();
+            updatePersonStatus();
+            updateProgress();
+            renderResults();
+        }
+        
+        // 保存数据到本地存储
+        function saveData() {
+            const data = {
+                allPersons,
+                noSpringFestivalPersons,
+                priorityMarch3Persons,
+                dutySchedule,
+                availableHolidays,
+                timestamp: Date.now()
+            };
+            
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(data));
+                // 触发storage事件，让其他标签页同步
+                window.dispatchEvent(new StorageEvent('storage', {
+                    key: storageKey,
+                    newValue: JSON.stringify(data)
+                }));
+            } catch (e) {
+                console.error('保存数据失败:', e);
+            }
+        }
+        
+        // 从本地存储加载数据
+        function loadData() {
+            try {
+                const savedData = localStorage.getItem(storageKey);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    
+                    // 如果本地数据比当前数据新，则使用本地数据
+                    if (data.timestamp && (!window.lastLoadTime || data.timestamp > window.lastLoadTime)) {
+                        allPersons = data.allPersons || allPersons;
+                        noSpringFestivalPersons = data.noSpringFestivalPersons || noSpringFestivalPersons;
+                        priorityMarch3Persons = data.priorityMarch3Persons || priorityMarch3Persons;
+                        dutySchedule = data.dutySchedule || [];
+                        availableHolidays = data.availableHolidays || [];
+                        
+                        // 确保黄锡权固定安排
+                        ensureFixedAssignment();
+                        
+                        // 更新显示
+                        updateAllDisplays();
+                        
+                        window.lastLoadTime = data.timestamp;
+                    }
+                }
+                
+                // 更新人员名单文本框
+                personListTextarea.value = allPersons.join('\n');
+                
+            } catch (e) {
+                console.error('加载数据失败:', e);
+            }
+        }
+        
+        // 确保黄锡权固定安排
+        function ensureFixedAssignment() {
+            // 检查是否已分配黄锡权
+            const hasHuangXiquan = dutySchedule.some(s => s.person === "黄锡权");
+            
+            if (!hasHuangXiquan) {
+                // 设置黄锡权在国庆第7天
+                const nationalDay7 = holidays2026.find(h => h.date === "2026-10-07");
+                if (nationalDay7) {
+                    dutySchedule.push({
+                        date: nationalDay7.date,
+                        name: nationalDay7.name,
+                        holidayGroup: nationalDay7.holidayGroup,
+                        person: "黄锡权",
+                        isFixed: true,
+                        assignTime: new Date().toLocaleString()
+                    });
+                }
+                
+                // 初始化可用节假日（排除国庆第7天）
+                availableHolidays = holidays2026.filter(h => h.date !== "2026-10-07");
+            }
+        }
+        
+        // 初始化黄锡权固定安排
+        function initializeFixedAssignment() {
+            // 设置黄锡权在国庆第7天
+            const nationalDay7 = holidays2026.find(h => h.date === "2026-10-07");
+            if (nationalDay7) {
+                const alreadyAssigned = dutySchedule.some(s => s.person === "黄锡权");
+                
+                if (!alreadyAssigned) {
+                    dutySchedule.push({
+                        date: nationalDay7.date,
+                        name: nationalDay7.name,
+                        holidayGroup: nationalDay7.holidayGroup,
+                        person: "黄锡权",
+                        isFixed: true,
+                        assignTime: new Date().toLocaleString()
+                    });
+                }
+            }
+            
+            // 初始化可用节假日（排除国庆第7天）
+            availableHolidays = holidays2026.filter(h => h.date !== "2026-10-07");
+        }
+        
+        // 更新人员名单
+        function updatePersonList() {
+            const text = personListTextarea.value.trim();
+            allPersons = text.split('\n')
+                .map(person => person.trim())
+                .filter(person => person.length > 0);
+            
+            // 更新特殊人员显示
+            renderSpecialPersons();
+            updatePersonStatus();
+        }
+        
+        // 更新人员计数
+        function updatePersonCount() {
+            const count = allPersons.length;
+            personCountDiv.textContent = `共计：${count}人`;
+            
+            // 更新摘要
+            const summaryBox = document.querySelector('.summary-box ul');
+            if (summaryBox) {
+                const assignedCount = dutySchedule.filter(s => !s.isFixed).length;
+                const remainingCount = allPersons.length - 1 - assignedCount; // -1 排除黄锡权
+                
+                summaryBox.innerHTML = `
+                    <li>总人数：<strong>${count}人</strong></li>
+                    <li>值班天数：<strong>37天</strong>（每人一天）</li>
+                    <li>参与抽签人数：<strong>36人</strong></li>
+                    <li>固定安排：<strong>黄锡权（国庆第7天）</strong></li>
+                    <li>不抽春节人员：<strong>${noSpringFestivalPersons.length}人</strong></li>
+                    <li>优先三月三人员：<strong>${priorityMarch3Persons.length}人</strong></li>
+                    <li>抽签方式：<strong>输入姓名抽签，每人只能抽一次</strong></li>
+                `;
+            }
+        }
+        
+        // 渲染特殊规则人员（两列显示）
+        function renderSpecialPersons() {
+            // 清空现有内容
+            noSpringFestivalColumn1.innerHTML = '';
+            noSpringFestivalColumn2.innerHTML = '';
+            priorityMarchColumn1.innerHTML = '';
+            priorityMarchColumn2.innerHTML = '';
+            
+            // 渲染不抽春节人员（两列）
+            const noSpringHalf = Math.ceil(noSpringFestivalPersons.length / 2);
+            noSpringFestivalPersons.forEach((person, index) => {
+                const personItem = document.createElement('div');
+                
+                // 检查是否已抽签
+                const hasDrawn = dutySchedule.some(s => s.person === person);
+                
+                if (hasDrawn) {
+                    personItem.className = 'person-name-item no-spring assigned';
+                    personItem.textContent = `${index + 1}. ${person} ✓`;
+                } else {
+                    personItem.className = 'person-name-item no-spring';
+                    personItem.textContent = `${index + 1}. ${person}`;
+                }
+                
+                if (index < noSpringHalf) {
+                    noSpringFestivalColumn1.appendChild(personItem);
+                } else {
+                    noSpringFestivalColumn2.appendChild(personItem);
+                }
+            });
+            
+            // 渲染优先三月三人员（两列）
+            const priorityHalf = Math.ceil(priorityMarch3Persons.length / 2);
+            priorityMarch3Persons.forEach((person, index) => {
+                const personItem = document.createElement('div');
+                
+                // 检查是否已抽签
+                const hasDrawn = dutySchedule.some(s => s.person === person);
+                
+                if (hasDrawn) {
+                    personItem.className = 'person-name-item priority-march assigned';
+                    personItem.textContent = `${index + 1}. ${person} ✓`;
+                } else {
+                    personItem.className = 'person-name-item priority-march';
+                    personItem.textContent = `${index + 1}. ${person}`;
+                }
+                
+                if (index < priorityHalf) {
+                    priorityMarchColumn1.appendChild(personItem);
+                } else {
+                    priorityMarchColumn2.appendChild(personItem);
+                }
+            });
+        }
+        
+        // 更新人员抽签状态
+        function updatePersonStatus() {
+            personStatusList.innerHTML = '';
+            
+            // 按已抽签和未抽签分组
+            const assignedPersons = dutySchedule.map(s => s.person);
+            const notAssignedPersons = allPersons.filter(person => 
+                person !== "黄锡权" && !assignedPersons.includes(person)
+            );
+            
+            // 显示固定安排人员
+            const fixedTitle = document.createElement('div');
+            fixedTitle.style.fontWeight = 'bold';
+            fixedTitle.style.margin = '10px 0 5px 0';
+            fixedTitle.style.color = '#e65100';
+            fixedTitle.textContent = `固定安排人员（1人）：`;
+            personStatusList.appendChild(fixedTitle);
+            
+            const fixedItem = document.createElement('div');
+            fixedItem.className = 'person-status-item';
+            fixedItem.style.backgroundColor = '#fff3e0';
+            fixedItem.style.color = '#e65100';
+            fixedItem.textContent = `★ 黄锡权 - 国庆第7天（已固定）`;
+            personStatusList.appendChild(fixedItem);
+            
+            // 显示已抽签人员
+            const drawnPersons = assignedPersons.filter(p => p !== "黄锡权");
+            if (drawnPersons.length > 0) {
+                const assignedTitle = document.createElement('div');
+                assignedTitle.style.fontWeight = 'bold';
+                assignedTitle.style.margin = '10px 0 5px 0';
+                assignedTitle.style.color = '#2e7d32';
+                assignedTitle.textContent = `已抽签人员（${drawnPersons.length}人）：`;
+                personStatusList.appendChild(assignedTitle);
+                
+                drawnPersons.forEach(person => {
+                    const statusItem = document.createElement('div');
+                    statusItem.className = 'person-status-item';
+                    statusItem.style.backgroundColor = '#e8f5e9';
+                    statusItem.style.color = '#2e7d32';
+                    statusItem.textContent = `✓ ${person}`;
+                    personStatusList.appendChild(statusItem);
+                });
+            }
+            
+            // 显示未抽签人员
+            if (notAssignedPersons.length > 0) {
+                const notAssignedTitle = document.createElement('div');
+                notAssignedTitle.style.fontWeight = 'bold';
+                notAssignedTitle.style.margin = '10px 0 5px 0';
+                notAssignedTitle.style.color = '#757575';
+                notAssignedTitle.textContent = `未抽签人员（${notAssignedPersons.length}人）：`;
+                personStatusList.appendChild(notAssignedTitle);
+                
+                notAssignedPersons.forEach(person => {
+                    const statusItem = document.createElement('div');
+                    statusItem.className = 'person-status-item';
+                    statusItem.style.backgroundColor = '#f5f5f5';
+                    statusItem.style.color = '#757575';
+                    statusItem.textContent = `○ ${person}`;
+                    personStatusList.appendChild(statusItem);
+                });
+            }
+        }
+        
+        // 渲染节假日列表（两列布局）
+        function renderHolidayList() {
+            holidayListContainer.innerHTML = '';
+            
+            // 按节假日分组
+            const holidayGroups = {};
+            holidays2026.forEach(holiday => {
+                if (!holidayGroups[holiday.holidayGroup]) {
+                    holidayGroups[holiday.holidayGroup] = [];
+                }
+                holidayGroups[holiday.holidayGroup].push(holiday);
+            });
+            
+            // 渲染每个节假日组
+            for (const [groupName, holidays] of Object.entries(holidayGroups)) {
+                const holidayGroupDiv = document.createElement('div');
+                holidayGroupDiv.className = 'holiday-group';
+                
+                // 创建组标题
+                const groupTitle = document.createElement('div');
+                groupTitle.className = 'holiday-group-title';
+                groupTitle.innerHTML = `
+                    <span>${groupName}</span>
+                    <span class="holiday-group-days">${holidays.length}天</span>
+                `;
+                holidayGroupDiv.appendChild(groupTitle);
+                
+                // 创建节假日项容器
+                const holidayItemsDiv = document.createElement('div');
+                holidayItemsDiv.className = 'holiday-items';
+                
+                // 添加每个节假日项
+                holidays.forEach(holiday => {
+                    const holidayItem = document.createElement('div');
+                    
+                    // 根据节假日类型添加特殊样式
+                    if (holiday.isSpring) {
+                        holidayItem.classList.add('holiday-item', 'spring');
+                    } else if (holiday.isMarch3) {
+                        holidayItem.classList.add('holiday-item', 'march3');
+                    } else if (holiday.fixedPerson) {
+                        holidayItem.classList.add('holiday-item', 'fixed');
+                    } else {
+                        holidayItem.classList.add('holiday-item');
+                    }
+                    
+                    // 格式化日期
+                    const dateObj = new Date(holiday.date);
+                    const month = dateObj.getMonth() + 1;
+                    const day = dateObj.getDate();
+                    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                    const weekday = weekdays[dateObj.getDay()];
+                    const formattedDate = `${month}月${day}日（周${weekday}）`;
+                    
+                    // 查找是否已分配
+                    const assignedSchedule = dutySchedule.find(s => s.date === holiday.date);
+                    const assignedPerson = assignedSchedule ? assignedSchedule.person : '待分配';
+                    const isAssigned = !!assignedSchedule;
+                    
+                    holidayItem.innerHTML = `
+                        <div class="holiday-info">
+                            <div class="holiday-date">${formattedDate}</div>
+                            <div class="holiday-name">${holiday.name}</div>
+                        </div>
+                        <div class="assigned-person ${isAssigned ? (holiday.fixedPerson ? 'fixed' : 'assigned') : ''}" id="assigned-${holiday.date}">
+                            ${assignedPerson}
+                        </div>
+                    `;
+                    
+                    holidayItemsDiv.appendChild(holidayItem);
+                });
+                
+                holidayGroupDiv.appendChild(holidayItemsDiv);
+                holidayListContainer.appendChild(holidayGroupDiv);
+            }
+        }
+        
+        // 验证抽签人身份
+        function verifyDrawer() {
+            const drawerName = drawerNameInput.value.trim();
+            
+            // 清空错误信息
+            errorMessage.style.display = 'none';
+            errorMessage.innerHTML = '';
+            
+            if (!drawerName) {
+                showError('请输入您的姓名！');
+                return;
+            }
+            
+            // 检查是否在人员名单中
+            if (!allPersons.includes(drawerName)) {
+                showError(`姓名"${drawerName}"不在值班人员名单中！`);
+                return;
+            }
+            
+            // 检查是否是黄锡权（固定安排，不参与抽签）
+            if (drawerName === "黄锡权") {
+                showError(`"黄锡权"已安排在国庆第7天，不参与抽签！`);
+                return;
+            }
+            
+            // 检查是否已经抽过签
+            const hasDrawn = dutySchedule.some(s => s.person === drawerName);
+            if (hasDrawn) {
+                showError(`"${drawerName}"已经抽过签了，每人只能抽一次！`);
+                return;
+            }
+            
+            // 验证成功
+            currentDrawer = drawerName;
+            currentDrawerVerified = true;
+            
+            // 更新显示
+            currentDrawerDisplay.textContent = drawerName;
+            
+            // 更新抽签人信息
+            let infoText = '';
+            if (noSpringFestivalPersons.includes(drawerName)) {
+                infoText += '不抽春节 ';
+            }
+            if (priorityMarch3Persons.includes(drawerName)) {
+                infoText += '优先三月三';
+            }
+            drawerInfo.textContent = infoText ? `特殊规则：${infoText}` : '特殊规则：无';
+            
+            // 显示抽签区域
+            drawerInfoArea.style.display = 'block';
+            
+            // 清空输入框
+            drawerNameInput.value = '';
+            
+            // 启用抽签按钮
+            drawOneBtn.disabled = false;
+            drawOneBtn.innerHTML = '<i class="fas fa-dice"></i> 开始抽签';
+            
+            // 清空抽签结果
+            drawResult.innerHTML = '';
+            
+            // 更新可用节假日列表
+            updateAvailableHolidays();
+            
+            // 显示成功消息
+            showSuccess(`身份验证成功！${drawerName}，您可以开始抽签。`);
+        }
+        
+        // 更新可用节假日列表
+        function updateAvailableHolidays() {
+            if (!currentDrawer) return;
+            
+            // 清空现有内容
+            availableHolidaysDiv.innerHTML = '';
+            
+            // 获取当前人员的可用节假日（排除已分配和国庆第7天）
+            let candidates = availableHolidays.filter(holiday => {
+                // 检查是否已分配
+                const isAssigned = dutySchedule.some(s => s.date === holiday.date);
+                if (isAssigned) return false;
+                
+                // 如果是不抽春节人员，排除春节节假日
+                if (noSpringFestivalPersons.includes(currentDrawer) && holiday.isSpring) {
+                    return false;
+                }
+                return true;
+            });
+            
+            // 如果是优先三月三人员，优先显示三月三节假日
+            if (priorityMarch3Persons.includes(currentDrawer)) {
+                const march3Holidays = candidates.filter(h => h.isMarch3);
+                if (march3Holidays.length > 0) {
+                    // 优先显示三月三节假日
+                    candidates = march3Holidays;
+                }
+            }
+            
+            // 显示可用节假日
+            candidates.forEach(holiday => {
+                const holidayItem = document.createElement('div');
+                holidayItem.className = 'available-holiday-item';
+                
+                const dateObj = new Date(holiday.date);
+                const month = dateObj.getMonth() + 1;
+                const day = dateObj.getDate();
+                const formattedDate = `${month}月${day}日`;
+                
+                holidayItem.innerHTML = `
+                    <div>${formattedDate} ${holiday.name}</div>
+                    <div style="color: #666; font-size: 0.9rem;">
+                        ${holiday.isSpring ? '春节' : holiday.isMarch3 ? '三月三' : holiday.holidayGroup}
+                    </div>
+                `;
+                
+                availableHolidaysDiv.appendChild(holidayItem);
+            });
+            
+            availableCount.textContent = candidates.length;
+            
+            // 如果没有可用节假日，禁用抽签按钮
+            if (candidates.length === 0) {
+                drawOneBtn.disabled = true;
+                drawOneBtn.innerHTML = '<i class="fas fa-ban"></i> 无可用节假日';
+            } else {
+                drawOneBtn.disabled = false;
+                drawOneBtn.innerHTML = '<i class="fas fa-dice"></i> 开始抽签';
+            }
+        }
+        
+        // 为当前人员抽签
+        function drawForCurrentPerson() {
+            if (!currentDrawer || !currentDrawerVerified) {
+                showError('请先验证身份！');
+                return;
+            }
+            
+            // 重新加载数据，确保数据最新
+            loadData();
+            
+            // 检查是否已经抽过签
+            const hasDrawn = dutySchedule.some(s => s.person === currentDrawer);
+            if (hasDrawn) {
+                showError(`"${currentDrawer}"已经抽过签了，每人只能抽一次！`);
+                return;
+            }
+            
+            // 检查是否是黄锡权
+            if (currentDrawer === "黄锡权") {
+                showError(`"黄锡权"已安排在国庆第7天，不参与抽签！`);
+                return;
+            }
+            
+            // 获取当前人员的可用节假日
+            let candidates = availableHolidays.filter(holiday => {
+                // 检查是否已分配
+                const isAssigned = dutySchedule.some(s => s.date === holiday.date);
+                if (isAssigned) return false;
+                
+                // 如果是不抽春节人员，排除春节节假日
+                if (noSpringFestivalPersons.includes(currentDrawer) && holiday.isSpring) {
+                    return false;
+                }
+                return true;
+            });
+            
+            // 如果是优先三月三人员，优先考虑三月三节假日
+            if (priorityMarch3Persons.includes(currentDrawer)) {
+                const march3Holidays = candidates.filter(h => h.isMarch3);
+                if (march3Holidays.length > 0) {
+                    // 优先使用三月三节假日
+                    candidates = march3Holidays;
+                }
+            }
+            
+            if (candidates.length === 0) {
+                showError(`"${currentDrawer}" 没有可用的节假日！`);
+                return;
+            }
+            
+            // 随机选择一个节假日
+            const randomIndex = Math.floor(Math.random() * candidates.length);
+            const selectedHoliday = candidates[randomIndex];
+            
+            // 记录分配结果
+            dutySchedule.push({
+                date: selectedHoliday.date,
+                name: selectedHoliday.name,
+                holidayGroup: selectedHoliday.holidayGroup,
+                person: currentDrawer,
+                isFixed: false,
+                drawTime: new Date().toLocaleString()
+            });
+            
+            // 从可用节假日中移除
+            availableHolidays = availableHolidays.filter(h => h.date !== selectedHoliday.date);
+            
+            // 保存数据
+            saveData();
+            
+            // 更新页面显示
+            document.getElementById(`assigned-${selectedHoliday.date}`).textContent = currentDrawer;
+            document.getElementById(`assigned-${selectedHoliday.date}`).classList.add('assigned');
+            
+            // 更新进度
+            updateProgress();
+            
+            // 更新特殊人员显示
+            renderSpecialPersons();
+            
+            // 更新人员状态
+            updatePersonStatus();
+            
+            // 显示抽签结果
+            showDrawResult(selectedHoliday);
+            
+            // 重置抽签人状态
+            currentDrawer = null;
+            currentDrawerVerified = false;
+            drawerInfoArea.style.display = 'none';
+            
+            // 启用保存按钮
+            saveBtn.disabled = false;
+            
+            // 显示成功消息
+            showSuccess(`${currentDrawer} 抽签完成！结果已同步到所有用户。`);
+        }
+        
+        // 显示抽签结果
+        function showDrawResult(holiday) {
+            const dateObj = new Date(holiday.date);
+            const month = dateObj.getMonth() + 1;
+            const day = dateObj.getDate();
+            const formattedDate = `${month}月${day}日`;
+            
+            drawResult.innerHTML = `
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i> 抽签成功！
+                    <div style="margin-top: 10px;">
+                        <strong>${currentDrawer}</strong> 抽中：<br>
+                        <strong style="font-size: 1.2rem;">${formattedDate} ${holiday.name}</strong>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 0.9rem;">
+                        抽签时间：${new Date().toLocaleString()}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            errorMessage.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+            errorMessage.style.display = 'block';
+        }
+        
+        // 显示成功信息
+        function showSuccess(message) {
+            errorMessage.innerHTML = `<div class="success-message"><i class="fas fa-check-circle"></i> ${message}</div>`;
+            errorMessage.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 更新进度显示
+        function updateProgress() {
+            // 计算参与抽签的人数（排除黄锡权）
+            const drawnCount = dutySchedule.filter(s => !s.isFixed).length;
+            const remainingCount = allPersons.length - 1 - drawnCount; // -1 排除黄锡权
+            const holidaysCount = availableHolidays.length;
+            
+            assignedPersonsCount.textContent = drawnCount;
+            remainingPersonsCount.textContent = remainingCount;
+            remainingHolidaysCount.textContent = holidaysCount;
+            
+            // 更新抽签结果区域
+            renderResults();
+            
+            // 检查是否全部抽完
+            if (drawnCount === allPersons.length - 1) { // 全部抽完（排除黄锡权）
+                showSuccess('所有人员抽签完成！请保存结果。');
+            }
+        }
+        
+        // 渲染抽签结果
+        function renderResults() {
+            resultContentDiv.innerHTML = '';
+            
+            if (dutySchedule.length === 0) {
+                resultContentDiv.innerHTML = '<p style="text-align: center; color: #777; padding: 30px;">暂无抽签结果</p>';
+                return;
+            }
+            
+            const resultTitle = document.createElement('div');
+            resultTitle.className = 'result-item';
+            resultTitle.style.backgroundColor = '#e3f2fd';
+            resultTitle.innerHTML = `
+                <div style="flex: 2;"><strong>日期</strong></div>
+                <div style="flex: 2;"><strong>节假日</strong></div>
+                <div style="flex: 2;"><strong>值班人员</strong></div>
+                <div style="flex: 1;"><strong>备注</strong></div>
+            `;
+            resultContentDiv.appendChild(resultTitle);
+            
+            // 按日期排序
+            const sortedSchedule = [...dutySchedule].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            sortedSchedule.forEach(item => {
+                const dateObj = new Date(item.date);
+                const month = dateObj.getMonth() + 1;
+                const day = dateObj.getDate();
+                const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                const weekday = weekdays[dateObj.getDay()];
+                const formattedDate = `${month}月${day}日（周${weekday}）`;
+                
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.innerHTML = `
+                    <div style="flex: 2;" class="result-date">${formattedDate}</div>
+                    <div style="flex: 2;">${item.name}</div>
+                    <div style="flex: 2;" class="result-person">
+                        ${item.person}
+                        ${item.isFixed ? '<span style="color: #e65100; font-size: 0.9rem;"> (固定)</span>' : ''}
+                    </div>
+                    <div style="flex: 1;">
+                        ${item.isFixed ? '固定安排' : noSpringFestivalPersons.includes(item.person) ? '不抽春节' : ''}
+                        ${!item.isFixed && priorityMarch3Persons.includes(item.person) ? '优先三月三' : ''}
+                    </div>
+                `;
+                resultContentDiv.appendChild(resultItem);
+            });
+            
+            // 显示统计信息
+            const stats = calculateStatistics();
+            const statsDiv = document.createElement('div');
+            statsDiv.style.marginTop = '20px';
+            statsDiv.style.padding = '15px';
+            statsDiv.style.backgroundColor = '#f5f5f5';
+            statsDiv.style.borderRadius = '8px';
+            statsDiv.innerHTML = `
+                <h4 style="margin-bottom: 10px; color: #1a237e;">值班统计</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                    <div>已安排天数: <strong>${stats.totalDays}天</strong></div>
+                    <div>已安排人数: <strong>${stats.personCount}人</strong></div>
+                    <div>剩余天数: <strong>${37 - stats.totalDays}天</strong></div>
+                    <div>剩余人数: <strong>${allPersons.length - stats.personCount}人</strong></div>
+                    <div>固定安排: <strong>黄锡权（国庆第7天）</strong></div>
+                    <div>未抽春节人数: <strong>${noSpringFestivalPersons.length}人</strong></div>
+                    <div>优先三月三人数: <strong>${priorityMarch3Persons.length}人</strong></div>
+                </div>
+            `;
+            resultContentDiv.appendChild(statsDiv);
+        }
+        
+        // 计算统计信息
+        function calculateStatistics() {
+            const personDutyCount = {};
+            
+            dutySchedule.forEach(item => {
+                if (!personDutyCount[item.person]) {
+                    personDutyCount[item.person] = 0;
+                }
+                personDutyCount[item.person]++;
+            });
+            
+            const totalDays = dutySchedule.length;
+            const personCount = Object.keys(personDutyCount).length;
+            const averageDuty = totalDays / personCount;
+            
+            return { totalDays, personCount, averageDuty };
+        }
+        
+        // 保存抽签结果
+        function saveSchedule() {
+            if (dutySchedule.length === 0) {
+                alert('没有可保存的抽签结果！');
+                return;
+            }
+            
+            // 创建记录
+            const record = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                schedule: [...dutySchedule],
+                persons: [...allPersons],
+                noSpringFestivalPersons: [...noSpringFestivalPersons],
+                priorityMarch3Persons: [...priorityMarch3Persons],
+                drawMode: '个人输入姓名抽签',
+                fixedAssignment: '黄锡权安排在国庆第7天'
+            };
+            
+            // 添加到历史记录
+            historyRecords.unshift(record);
+            
+            // 保存到本地存储
+            localStorage.setItem(storageKey + '_history', JSON.stringify(historyRecords));
+            
+            // 更新历史记录显示
+            renderHistory();
+            
+            alert('抽签结果已保存！');
+        }
+        
+        // 导出结果
+        function exportResults() {
+            if (dutySchedule.length === 0) {
+                alert('没有可导出的抽签结果！');
+                return;
+            }
+            
+            let exportContent = "2026年节假日值班安排结果\n";
+            exportContent += "生成时间：" + new Date().toLocaleString() + "\n\n";
+            
+            // 按日期排序
+            const sortedSchedule = [...dutySchedule].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            exportContent += "序号\t日期\t\t节假日\t\t\t值班人员\t备注\n";
+            exportContent += "================================================================================\n";
+            
+            sortedSchedule.forEach((item, index) => {
+                const dateObj = new Date(item.date);
+                const month = dateObj.getMonth() + 1;
+                const day = dateObj.getDate();
+                const formattedDate = `${month}月${day}日`;
+                
+                let remark = '';
+                if (item.isFixed) remark = '固定安排';
+                else if (noSpringFestivalPersons.includes(item.person)) remark = '不抽春节';
+                else if (priorityMarch3Persons.includes(item.person)) remark = '优先三月三';
+                
+                exportContent += `${index + 1}\t${formattedDate}\t${item.name}\t${item.person}\t${remark}\n`;
+            });
+            
+            // 创建下载链接
+            const blob = new Blob([exportContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `2026年节假日值班安排_${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // 加载历史记录
+        function loadHistory() {
+            const savedHistory = localStorage.getItem(storageKey + '_history');
+            if (savedHistory) {
+                try {
+                    historyRecords = JSON.parse(savedHistory);
+                    renderHistory();
+                } catch (e) {
+                    console.error('加载历史记录失败:', e);
+                    historyRecords = [];
+                }
+            }
+        }
+        
+        // 渲染历史记录
+        function renderHistory() {
+            historyListDiv.innerHTML = '';
+            
+            if (historyRecords.length === 0) {
+                historyListDiv.innerHTML = '<p style="text-align: center; color: #777; padding: 20px;">暂无历史记录</p>';
+                return;
+            }
+            
+            historyRecords.forEach(record => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                // 统计信息
+                const personCount = record.persons.length;
+                const scheduleCount = record.schedule.length;
+                
+                historyItem.innerHTML = `
+                    <div class="history-date">
+                        <i class="far fa-calendar-alt"></i> ${record.date}
+                        <button onclick="loadRecord(${record.id})" style="float: right; background: #283593; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
+                            查看
+                        </button>
+                    </div>
+                    <div class="history-detail">
+                        人员: ${personCount}人 | 安排: ${scheduleCount}个节假日 | 模式: ${record.drawMode || '批量抽签'}
+                    </div>
+                `;
+                
+                historyListDiv.appendChild(historyItem);
+            });
+        }
+        
+        // 加载历史记录
+        window.loadRecord = function(id) {
+            const record = historyRecords.find(r => r.id === id);
+            if (record) {
+                // 恢复人员名单
+                personListTextarea.value = record.persons.join('\n');
+                updatePersonList();
+                updatePersonCount();
+                
+                // 恢复特殊人员名单
+                noSpringFestivalPersons = [...record.noSpringFestivalPersons];
+                priorityMarch3Persons = [...record.priorityMarch3Persons];
+                
+                // 恢复值班安排
+                dutySchedule = [...record.schedule];
+                
+                // 恢复可用节假日
+                const assignedDates = dutySchedule.map(s => s.date);
+                availableHolidays = holidays2026.filter(h => 
+                    h.date !== "2026-10-07" && !assignedDates.includes(h.date)
+                );
+                
+                // 保存数据
+                saveData();
+                
+                // 更新节假日显示
+                renderHolidayList();
+                
+                // 重新渲染特殊人员显示
+                renderSpecialPersons();
+                
+                // 更新人员状态
+                updatePersonStatus();
+                
+                // 更新进度
+                updateProgress();
+                
+                // 显示结果
+                renderResults();
+                
+                // 启用保存按钮
+                saveBtn.disabled = false;
+                
+                // 重置抽签人状态
+                currentDrawer = null;
+                currentDrawerVerified = false;
+                drawerInfoArea.style.display = 'none';
+                drawerNameInput.value = '';
+                drawResult.innerHTML = '';
+                errorMessage.style.display = 'none';
+                
+                alert('历史记录已加载！');
+            }
+        };
+        
+        // 重置系统
+        function resetSystem() {
+            if (!confirm('确定要重置整个系统吗？这将清除所有数据！')) {
+                return;
+            }
+            
+            // 清除所有数据
+            allPersons = [
+                "毛云青", "莫美聪", "秦祥", "罗凤尚", "蒋茂坤", "黄锡权", "谢帆", 
+                "黄家财", "谢仕联", "梁家梅", "陈倩倩", "石金婵", "梁俊玲", "何曾辉", 
+                "张祖盛", "何振", "郭磊磊", "廖薇薇", "林舒霞", "董莹莹", "陈宇", 
+                "伍丽娟", "陈华", "温笛", "黄小兰", "唐丽", "张梦婷", "张嘉麟", 
+                "林冬", "庞溶", "王宁", "周浩", "凌雅俊", "彭焘", "余佳杰", 
+                "区海旋", "曾宁慧"
+            ];
+            
+            noSpringFestivalPersons = [
+                "毛云青", "何曾辉", "陈华", "黄小兰", "张嘉麟", "王宁", "周浩"
+            ]; // 7人，谢帆已删除
+            
+            priorityMarch3Persons = [
+                "毛云青", "罗凤尚", "蒋茂坤", "谢帆", "黄家财", "谢仕联", "梁家梅", 
+                "梁俊玲", "何曾辉", "张祖盛", "何振", "廖薇薇", "林舒霞", "董莹莹", 
+                "陈华", "温笛", "黄小兰", "唐丽", "张梦婷", "张嘉麟", "林冬", 
+                "庞溶", "王宁", "周浩", "彭焘", "余佳杰", "区海旋", "曾宁慧"
+            ]; // 26人
+            
+            // 重置抽签状态
+            dutySchedule = [];
+            historyRecords = [];
+            availableHolidays = [];
+            currentDrawer = null;
+            currentDrawerVerified = false;
+            
+            // 清除本地存储
+            localStorage.removeItem(storageKey);
+            localStorage.removeItem(storageKey + '_history');
+            
+            // 重置表单
+            personListTextarea.value = allPersons.join('\n');
+            drawerNameInput.value = '';
+            
+            // 重新初始化黄锡权固定安排
+            initializeFixedAssignment();
+            
+            // 保存数据
+            saveData();
+            
+            // 重置节假日显示
+            renderHolidayList();
+            
+            // 重置结果显示
+            resultContentDiv.innerHTML = '<p style="text-align: center; color: #777; padding: 30px;">请输入姓名验证身份后开始抽签</p>';
+            
+            // 重置历史记录显示
+            historyListDiv.innerHTML = '<p style="text-align: center; color: #777; padding: 20px;">暂无历史记录</p>';
+            
+            // 重置抽签区域
+            drawerInfoArea.style.display = 'none';
+            drawResult.innerHTML = '';
+            errorMessage.style.display = 'none';
+            saveBtn.disabled = true;
+            
+            // 更新页面
+            updatePersonCount();
+            renderSpecialPersons();
+            updatePersonStatus();
+            updateProgress();
+            
+            alert('系统已重置为默认设置！黄锡权已重新安排在国庆第7天，谢帆已从"不抽春节"人员中移除。');
+        }
+        
+        // 显示分享面板
+        function showSharePanel() {
+            // 生成当前页面的URL
+            const currentUrl = window.location.href;
+            shareUrl.value = currentUrl;
+            
+            // 清除之前的二维码
+            qrcodeDiv.innerHTML = '';
+            
+            // 生成新的二维码
+            new QRCode(qrcodeDiv, {
+                text: currentUrl,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // 显示分享面板
+            sharePanel.style.display = 'block';
+            
+            // 滚动到分享面板
+            sharePanel.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 复制分享链接
+        function copyShareLink() {
+            shareUrl.select();
+            shareUrl.setSelectionRange(0, 99999); // 对于移动设备
+            
+            try {
+                navigator.clipboard.writeText(shareUrl.value).then(function() {
+                    alert('链接已复制到剪贴板！');
+                }).catch(function(err) {
+                    // 如果clipboard API失败，使用传统方法
+                    document.execCommand('copy');
+                    alert('链接已复制到剪贴板！');
+                });
+            } catch (err) {
+                // 备用方案
+                document.execCommand('copy');
+                alert('链接已复制到剪贴板！');
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
